@@ -1,49 +1,87 @@
 let { MongoClient, ObjectId } = require("mongodb");
-let url = process.env.MONGO_URL
-let add =(obj,res)=>
-{
-     let client = new MongoClient(url);
-    client.connect();
-    let db = client.db("Mern");
-    let collection = db.collection("events");
-    collection.insertOne(obj)
-    .then((result)=>{res.send(result)})
-    .catch((err)=>{res.send(err)})
-    .finally(()=>client.close());
-}
-let get=(res)=>{
-    let client = new MongoClient(url);
-    client.connect();
-    let db = client.db("Mern");
-    let collection = db.collection("events");
-    collection.find().toArray()
-    .then((result)=>res.send(result))
-    .catch((err)=>res.send(err))
-    .finally(()=>client.close())
-}
+let url = process.env.MONGO_URL;
 
-let updateBooking = (id,obj,res)=>{
-    let client = new MongoClient(url);
-    client.connect();
-    let db = client.db("Mern");
-    let collection = db.collection("events");
+let add = async (obj, res) => {
+    const client = new MongoClient(url);
 
-    collection.updateOne({_id : new ObjectId(id)},{ $set:obj})
-    .then((result)=>res.send(result))
-    .catch((err)=>res.send(err))
-    .finally(()=>client.close())
-}
+    try {
+        await client.connect();
 
-let deleteBooking = (id,res) =>{
-    let client = new MongoClient(url);
-    client.connect();
-    let db = client.db("Mern");
-    let collection = db.collection("events");
+        const db = client.db("Mern");
+        const collection = db.collection("events");
 
-    collection.deleteOne({_id : new ObjectId(id)})
-    .then((result)=>res.send(result))
-    .catch((err)=>res.send(err))
-    .finally(()=>client.close())
-}
+        const result = await collection.insertOne(obj);
+        res.send(result);
+    } catch (err) {
+        console.log(err);
+        res.status(500).send(err);
+    } finally {
+        await client.close();
+    }
+};
 
-module.exports = { add ,get , updateBooking,deleteBooking};
+let get = async (res) => {
+    const client = new MongoClient(url);
+
+    try {
+        await client.connect();
+
+        const db = client.db("Mern");
+        const collection = db.collection("events");
+
+        const result = await collection.find().toArray();
+        res.send(result);
+    } catch (err) {
+        console.log(err);
+        res.status(500).send(err);
+    } finally {
+        await client.close();
+    }
+};
+
+let updateBooking = async (id, obj, res) => {
+    const client = new MongoClient(url);
+
+    try {
+        await client.connect();
+
+        const db = client.db("Mern");
+        const collection = db.collection("events");
+
+        const result = await collection.updateOne(
+            { _id: new ObjectId(id) },
+            { $set: obj }
+        );
+
+        res.send(result);
+    } catch (err) {
+        console.log(err);
+        res.status(500).send(err);
+    } finally {
+        await client.close();
+    }
+};
+
+let deleteBooking = async (id, res) => {
+    const client = new MongoClient(url);
+
+    try {
+        await client.connect();
+
+        const db = client.db("Mern");
+        const collection = db.collection("events");
+
+        const result = await collection.deleteOne({
+            _id: new ObjectId(id)
+        });
+
+        res.send(result);
+    } catch (err) {
+        console.log(err);
+        res.status(500).send(err);
+    } finally {
+        await client.close();
+    }
+};
+
+module.exports = { add, get, updateBooking, deleteBooking };
